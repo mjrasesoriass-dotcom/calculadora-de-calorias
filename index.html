@@ -1,336 +1,268 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>Calculadora de Calorías</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-      background: #f5f4f0;
-      color: #1a1a1a;
-      padding: 24px 16px 60px;
-    }
-    .wrap { max-width: 520px; margin: 0 auto; }
-
-    .header { text-align: center; margin-bottom: 24px; }
-    .badge {
-      display: inline-block; font-size: 11px; font-weight: 700;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      background: #e8f5ee; color: #0f6e56;
-      border: 1px solid #9fe1cb; border-radius: 20px;
-      padding: 5px 14px; margin-bottom: 12px;
-    }
-    .header h1 { font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
-    .header p { font-size: 14px; color: #555; line-height: 1.55; }
-
-    .card {
-      background: #fff; border: 1px solid #e0ddd5;
-      border-radius: 16px; padding: 20px; margin-bottom: 14px;
-    }
-    .card-title {
-      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
-      text-transform: uppercase; color: #999; margin-bottom: 16px;
-    }
-
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .field label { display: block; font-size: 13px; color: #555; font-weight: 500; margin-bottom: 6px; }
-    .field input {
-      width: 100%; height: 46px; padding: 0 14px;
-      font-size: 18px; font-weight: 600;
-      background: #f8f7f4; border: 1px solid #ddd;
-      border-radius: 10px; color: #111; outline: none;
-      -webkit-appearance: none; appearance: none;
-    }
-    .field input:focus { border-color: #1D9E75; background: #fff; }
-    input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-appearance: none; }
-    input[type=number] { -moz-appearance: textfield; }
-
-    .act-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .act-btn {
-      padding: 13px 10px; border: 1.5px solid #e0ddd5;
-      border-radius: 12px; background: #f8f7f4; color: #555;
-      font-size: 13px; cursor: pointer; text-align: center;
-      line-height: 1.3; -webkit-tap-highlight-color: transparent;
-    }
-    .act-btn.on { border-color: #1D9E75; background: #e8f5ee; color: #0f6e56; }
-    .act-label { font-size: 13px; font-weight: 700; display: block; }
-    .act-sub { font-size: 11px; opacity: 0.75; display: block; margin-top: 2px; }
-
-    .error {
-      font-size: 14px; color: #a32d2d;
-      padding: 12px 14px; background: #fcebeb;
-      border-radius: 10px; border: 1px solid #f7c1c1;
-      margin-bottom: 14px;
-    }
-
-    .btn-calc {
-      display: block; width: 100%; height: 52px;
-      background: #111; color: #fff; border: none;
-      border-radius: 14px; font-size: 16px; font-weight: 700;
-      cursor: pointer; margin-bottom: 14px;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .btn-calc:active { opacity: 0.8; }
-
-    .res-top { text-align: center; padding-bottom: 18px; border-bottom: 1px solid #ece9e0; margin-bottom: 18px; }
-    .res-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: #999; font-weight: 700; margin-bottom: 8px; }
-    .res-num { font-size: 54px; font-weight: 800; color: #111; line-height: 1; letter-spacing: -2px; }
-    .res-unit { font-size: 18px; font-weight: 500; color: #999; }
-    .res-sub { font-size: 13px; color: #888; margin-top: 8px; }
-
-    .macros { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 18px; }
-    .macro {
-      text-align: center; background: #f8f7f4;
-      border-radius: 12px; padding: 14px 6px;
-      border: 1px solid #ece9e0;
-    }
-    .macro .ml { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #999; font-weight: 700; margin-bottom: 4px; }
-    .macro .mv { font-size: 24px; font-weight: 800; line-height: 1; }
-    .macro .mg { font-size: 11px; color: #999; margin-top: 3px; }
-    .macro.p .mv { color: #185FA5; }
-    .macro.c .mv { color: #854F0B; }
-    .macro.g .mv { color: #3B6D11; }
-
-    .tips-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #999; margin-bottom: 12px; border-top: 1px solid #ece9e0; padding-top: 16px; }
-    .tip { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; font-size: 14px; color: #444; line-height: 1.5; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #1D9E75; margin-top: 5px; flex-shrink: 0; }
-
-    .cta-word { font-size: 22px; font-weight: 800; color: #0f6e56; letter-spacing: 0.05em; display: block; margin: 10px 0; text-align: center; }
-    .cta-text { font-size: 15px; color: #444; line-height: 1.55; text-align: center; margin-bottom: 6px; }
-    .cta-small { font-size: 12px; color: #aaa; display: block; text-align: center; margin-top: 8px; }
-
-    .footer { text-align: center; margin-top: 28px; font-size: 12px; color: #bbb; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Por qué no subes de peso? · Marcos</title>
+<meta name="description" content="Test de 1 minuto: tus calorías para ganar masa, tu fallo con la comida y cómo llegar sin atiborrarte.">
+<style>
+  :root { --bg:#0e0e0e; --card:#1a1a1a; --line:#2c2c2c; --txt:#f4f4f4; --dim:#a8a8a8; --y:#ffd600; --ok:#3ccf7a; --bad:#ff5d5d; }
+  *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; background:var(--bg); color:var(--txt); padding:24px 16px 60px; line-height:1.5; }
+  .wrap { max-width:520px; margin:0 auto; }
+  .badge { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; background:var(--y); color:#111; border-radius:20px; padding:5px 12px; margin-bottom:14px; }
+  h1 { font-size:27px; line-height:1.2; font-weight:900; margin-bottom:10px; }
+  h1 span, .y { color:var(--y); }
+  h2 { font-size:20px; line-height:1.25; font-weight:800; margin-bottom:10px; }
+  p { color:var(--dim); font-size:15px; margin-bottom:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:14px; }
+  .btn { display:block; width:100%; min-height:54px; border:none; border-radius:14px; background:var(--y); color:#111; font-size:17px; font-weight:800; cursor:pointer; text-align:center; text-decoration:none; padding:16px; -webkit-tap-highlight-color:transparent; }
+  .btn:active { opacity:.85; }
+  .btn.ghost { background:transparent; color:var(--txt); border:1.5px solid var(--line); font-weight:600; font-size:15px; }
+  .bar { height:6px; background:var(--line); border-radius:6px; margin-bottom:22px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--y); width:0; transition:width .25s ease-out; }
+  .step { font-size:12px; color:var(--dim); font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:8px; }
+  .opt { display:block; width:100%; text-align:left; background:var(--card); color:var(--txt); border:1.5px solid var(--line); border-radius:14px; padding:16px; font-size:16px; font-weight:600; margin-bottom:10px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .opt small { display:block; color:var(--dim); font-weight:400; font-size:13px; margin-top:2px; }
+  .opt:active { border-color:var(--y); }
+  .hidden { display:none; }
+  .fallo { border:2px solid var(--y); }
+  .fallo .tag { color:var(--y); font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px; }
+  ul.list { list-style:none; margin:6px 0 4px; }
+  ul.list li { padding:6px 0 6px 26px; position:relative; color:var(--txt); font-size:15px; }
+  ul.list li::before { content:"✓"; position:absolute; left:0; color:var(--ok); font-weight:800; }
+  ul.list.x li::before { content:"✗"; color:var(--bad); }
+  .day { font-size:13px; font-weight:800; color:var(--y); letter-spacing:.06em; text-transform:uppercase; margin:6px 0 10px; }
+  .ex { border-top:1px solid var(--line); padding:12px 0; }
+  .ex:first-of-type { border-top:none; padding-top:0; }
+  .ex b { display:block; font-size:16px; }
+  .ex .meta { font-size:13px; color:var(--dim); margin:2px 0 8px; }
+  .ex a { color:var(--y); font-size:13px; font-weight:700; text-decoration:none; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:6px 4px; text-align:center; border-bottom:1px solid var(--line); }
+  th { color:var(--dim); font-weight:600; }
+  td:first-child, th:first-child { text-align:left; }
+  .note { font-size:13px; color:var(--dim); }
+  .inp { display:block; width:100%; min-height:52px; background:var(--card); color:var(--txt); border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; font-size:16px; margin-bottom:10px; }
+  .inp:focus { outline:none; border-color:var(--y); }
+  .chk { display:flex; gap:10px; align-items:flex-start; font-size:14px; color:var(--dim); margin:4px 0 14px; cursor:pointer; }
+  .chk input { width:20px; height:20px; margin-top:1px; flex:none; accent-color:var(--y); }
+  .foot { text-align:center; font-size:12px; color:#8f8f8f; margin-top:24px; }
+</style>
 </head>
 <body>
 <div class="wrap">
 
-  <div class="header">
-    <div class="badge">Calculadora personalizada</div>
-    <h1>&#191;Cu&#225;ntas calor&#237;as necesitas para ganar masa?</h1>
-    <p>Dise&#241;ada para hombres delgados que no consiguen subir de peso. Rellena tus datos y descubre tu n&#250;mero exacto.</p>
-  </div>
+  <!-- PORTADA -->
+  <section id="intro">
+    <span class="badge">Regalo gratis · 1 minuto</span>
+    <h1>¿Por qué <span>no subes de peso</span> si comes un montón?</h1>
+    <p>Contesta unas preguntas y te digo <b style="color:var(--txt)">tus calorías para ganar masa</b>, cuál es tu fallo con la comida y cómo llegar a tu cifra sin atiborrarte.</p>
+    <p>Yo pasé de 50 a más de 70 kilos siendo flaco. Te dicen «come más y ya está», pero no es tan sencillo: no te hace falta comer más, te hace falta un plan.</p>
+    <button class="btn" onclick="go(0)">Empezar el test</button>
+    <p class="foot">Marcos · @marcos_loopeez · Entrenador online</p>
+  </section>
 
-  <div class="card">
-    <div class="card-title">Tus datos</div>
-    <div class="grid2">
-      <div class="field">
-        <label>Edad (a&#241;os)</label>
-        <input id="f-age" type="number" inputmode="numeric" placeholder="25">
-      </div>
-      <div class="field">
-        <label>Peso actual (kg)</label>
-        <input id="f-weight" type="number" inputmode="numeric" placeholder="65">
-      </div>
-      <div class="field">
-        <label>Altura (cm)</label>
-        <input id="f-height" type="number" inputmode="numeric" placeholder="175">
-      </div>
-      <div class="field">
-        <label>Peso objetivo (kg)</label>
-        <input id="f-target" type="number" inputmode="numeric" placeholder="75">
-      </div>
+  <!-- PREGUNTAS -->
+  <section id="quiz" class="hidden">
+    <div class="bar"><i id="prog"></i></div>
+    <div class="step" id="stepN"></div>
+    <h2 id="qText"></h2>
+    <form id="nums" class="hidden" onsubmit="return guardarNums(event)">
+      <input class="inp" id="nEdad" type="number" inputmode="numeric" min="16" max="65" placeholder="Edad (años)" required>
+      <input class="inp" id="nPeso" type="number" inputmode="decimal" min="40" max="150" step="0.1" placeholder="Peso (kg)" required>
+      <input class="inp" id="nAlt" type="number" inputmode="numeric" min="140" max="220" placeholder="Altura (cm)" required>
+      <button class="btn" type="submit">Siguiente</button>
+    </form>
+    <div id="opts"></div>
+    <button class="btn ghost" onclick="back()" style="margin-top:6px">← Atrás</button>
+  </section>
+
+  <!-- DATOS ANTES DEL RESULTADO -->
+  <section id="gate" class="hidden">
+    <span class="badge">Tu resultado está listo</span>
+    <h2>¿A quién se lo mando?</h2>
+    <p>Déjame tu nombre y tu WhatsApp y te enseño tus calorías, tu fallo y cómo llegar ahora mismo.</p>
+    <form onsubmit="return enviarDatos(event)">
+      <input class="inp" id="gNombre" type="text" placeholder="Tu nombre" autocomplete="given-name" required maxlength="60">
+      <input class="inp" id="gTel" type="tel" placeholder="Tu WhatsApp (con prefijo si no eres de España)" autocomplete="tel" required pattern="[+0-9 ]{9,16}" maxlength="16">
+      <label class="chk"><input type="checkbox" required> Acepto que Marcos me escriba por WhatsApp sobre mi resultado y mi entrenamiento.</label>
+      <button class="btn" type="submit">Ver mi resultado</button>
+    </form>
+    <p class="note" style="margin-top:12px">Tus datos solo los veo yo, para escribirte. No los comparto con nadie y puedes pedirme que los borre cuando quieras por WhatsApp.</p>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="result" class="hidden">
+    <span class="badge">Tu resultado</span>
+    <div class="card" style="text-align:center">
+      <div class="step" style="margin-bottom:4px">Tus calorías para ganar masa</div>
+      <div style="font-size:46px;font-weight:900;line-height:1.1" class="y"><span id="rKcal"></span> <span style="font-size:20px">kcal</span></div>
+      <p id="rKcalNota" style="margin:6px 0 14px"></p>
+      <table><tr><th style="text-align:center">Proteína</th><th>Hidratos</th><th>Grasas</th></tr>
+        <tr><td style="text-align:center" id="rP"></td><td id="rC"></td><td id="rG"></td></tr></table>
+      <p class="note" style="margin:10px 0 0">Proteína suficiente y el resto, sobre todo hidratos: son los que te dan energía para entrenar y los que menos te llenan.</p>
     </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Nivel de actividad</div>
-    <div class="act-grid">
-      <div id="a0" class="act-btn" onclick="setAct(0)">
-        <span class="act-label">Sedentario</span>
-        <span class="act-sub">Sin ejercicio</span>
-      </div>
-      <div id="a1" class="act-btn" onclick="setAct(1)">
-        <span class="act-label">Ligero</span>
-        <span class="act-sub">1&#8211;2 d&#237;as/sem.</span>
-      </div>
-      <div id="a2" class="act-btn on" onclick="setAct(2)">
-        <span class="act-label">Moderado</span>
-        <span class="act-sub">3&#8211;4 d&#237;as/sem.</span>
-      </div>
-      <div id="a3" class="act-btn" onclick="setAct(3)">
-        <span class="act-label">Intenso</span>
-        <span class="act-sub">5&#8211;6 d&#237;as/sem.</span>
-      </div>
+    <div class="card fallo">
+      <div class="tag">Tu fallo principal</div>
+      <h2 id="rTitle"></h2>
+      <p id="rText" style="margin-bottom:8px"></p>
+      <ul class="list" id="rFix"></ul>
     </div>
-  </div>
-
-  <div id="err" class="error" style="display:none;"></div>
-
-  <button class="btn-calc" onclick="calcular()">Calcular mis calor&#237;as</button>
-
-  <div class="card" id="res-card" style="display:none;">
-    <div class="res-top">
-      <div class="res-label">Calor&#237;as diarias para ganar masa</div>
-      <div>
-        <span class="res-num" id="r-total">0</span>
-        <span class="res-unit">kcal</span>
-      </div>
-      <div class="res-sub">Super&#225;vit de <strong>350</strong> kcal sobre tu mantenimiento</div>
+    <div class="card hidden" id="rMore">
+      <div class="tag" style="color:var(--dim);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">También te está frenando</div>
+      <ul class="list x" id="rOther"></ul>
     </div>
-    <div class="macros">
-      <div class="macro p">
-        <div class="ml">Prote&#237;na</div>
-        <div class="mv" id="r-prot">0</div>
-        <div class="mg">g/d&#237;a</div>
-      </div>
-      <div class="macro c">
-        <div class="ml">Carbos</div>
-        <div class="mv" id="r-carb">0</div>
-        <div class="mg">g/d&#237;a</div>
-      </div>
-      <div class="macro g">
-        <div class="ml">Grasas</div>
-        <div class="mv" id="r-fat">0</div>
-        <div class="mg">g/d&#237;a</div>
-      </div>
-    </div>
-    <div class="tips-title">Claves para tu caso</div>
-    <div class="tip"><div class="dot"></div><span id="r-t1"></span></div>
-    <div class="tip"><div class="dot"></div><span id="r-t2"></span></div>
-    <div class="tip"><div class="dot"></div><span id="r-t3"></span></div>
-  </div>
 
-  <div class="card" id="cta-card" style="display:none;">
-    <p class="cta-text">&#191;Quieres aplicar esto a tu caso con un plan <strong>completamente personalizado</strong>?</p>
-    <p style="font-size: 13px; color: #666; margin-bottom: 16px; text-align: center;">Si ya tienes claro que quieres dejar de estancarte y empezar a ver resultados de verdad.</p>
-    <div style="text-align: center;">
-      <a href="https://wa.link/b4oaji" style="display:inline-block; background: #25D366; color: #fff; border-radius: 12px; padding: 16px 32px; font-size: 16px; font-weight: 700; text-decoration: none; -webkit-tap-highlight-color: transparent;">&#128172; D&#225;le aqu&#237;</a>
+    <h2 style="margin-top:22px">Cómo llegar <span class="y">sin atiborrarte</span></h2>
+    <p id="repartoTxt"></p>
+    <div class="card">
+      <div class="day">Para sumar calorías sin llenarte</div>
+      <div class="ex"><b>Batido casero</b><div class="meta">400 ml de leche entera + 60 g de avena + 1 plátano + 20 g de crema de cacahuete · unas 750 kcal</div></div>
+      <div class="ex"><b>Un puñado de frutos secos</b><div class="meta">40 g · unas 250 kcal</div></div>
+      <div class="ex"><b>Tostadas con aceite o mermelada</b><div class="meta">2 tostadas · unas 300 kcal</div></div>
+      <div class="ex"><b>Una cucharada de aceite de oliva</b><div class="meta">en la comida o la cena · unas 90 kcal</div></div>
+      <div class="ex"><b>Un poco más de arroz o pasta</b><div class="meta">+50 g en crudo · unas 180 kcal</div></div>
     </div>
-    <span class="cta-small">Plazas limitadas &#183; Solo para hombres que van en serio</span>
-  </div>
 
-  <div class="footer">F&#243;rmula Mifflin&#8211;St Jeor &#183; Calculadora personalizada</div>
+    <div class="card">
+      <h2 style="font-size:17px">Cómo saber si funciona</h2>
+      <p>Pésate 3 o 4 mañanas a la semana, en ayunas, y mira la media. Tienes que subir entre <b style="color:var(--txt)" id="rRitmo"></b> a la semana.</p>
+      <p style="margin-bottom:0">Si en <b style="color:var(--txt)">2 semanas seguidas</b> no subes, suma 150 kcal más al día. Si subes mucho más rápido, quita 150. Sin prisa: lo que subes despacio es músculo.</p>
+    </div>
+
+    <div class="card" style="border-color:var(--y)">
+      <h2>¿Quieres que te lo ajuste yo?</h2>
+      <p>Esto es un punto de partida. Con mis clientes ajusto la comida a lo que les gusta, la rutina entera, y lo reviso con ellos cada semana. Mándame tu resultado por WhatsApp y lo vemos juntos.</p>
+      <a class="btn" id="dmBtn" href="https://wa.me/34642579493" target="_blank" rel="noopener">Mándame tu resultado y lo vemos</a>
+      <p class="note" style="margin:10px 0 0;text-align:center">Se abre mi WhatsApp con tu resultado ya escrito: solo tienes que enviarlo.</p>
+    </div>
+    <button class="btn ghost" onclick="location.reload()">Repetir el test</button>
+    <p class="foot">Marcos · @marcos_loopeez · Entrenador online</p>
+  </section>
 </div>
 
 <script>
-var actVals = [1.2, 1.375, 1.55, 1.725];
-var actSel = 2;
+const Q = [
+  { q:"Tus datos", k:"nums" },
+  { q:"¿Cuántos días a la semana entrenas?", k:"dias", o:[
+    ["2 o 3 días", "", 0], ["4 días", "", 0.05], ["5 días o más", "", 0.1] ]},
+  { q:"¿Cómo es tu día a día fuera del gimnasio?", k:"vida", o:[
+    ["Casi todo sentado", "Oficina, estudiar, coche…", 1.35], ["Bastante de pie o andando", "Comercio, camarero, muchos pasos…", 1.45],
+    ["Trabajo físico", "Obra, almacén, repartidor…", 1.6] ]},
+  { q:"¿Cuántas veces comes al día?", k:"comidas", o:[
+    ["2 o 3", "", "pocas"], ["4", "", "bien"], ["5 o más", "", "muchas"] ]},
+  { q:"¿Te llenas enseguida?", k:"llena", o:[
+    ["Sí, me cuesta acabarme el plato", "", "si"], ["A veces", "", "aveces"], ["No, como bien", "", "no"] ]},
+  { q:"¿Sabes cuántas calorías comes?", k:"cuenta", o:[
+    ["No, ni idea", "", "no"], ["Más o menos, a ojo", "", "ojo"], ["Sí, lo apunto", "Con una app o en una libreta", "si"] ]},
+  { q:"¿Y tu peso en los últimos 2 meses?", k:"evol", o:[
+    ["Igual", "Como «mucho» y no se mueve", "igual"], ["Bajando", "", "baja"], ["Subiendo poco a poco", "", "sube"] ]}
+];
 
-function setAct(n) {
-  actSel = n;
-  for (var i = 0; i < 4; i++) {
-    document.getElementById('a' + i).className = (i === n) ? 'act-btn on' : 'act-btn';
-  }
+const FALLOS = {
+  comesPoco: { t:"Comes menos de lo que crees",
+    d:"Si tu peso no se mueve, tu cuerpo no tiene material para construir músculo, entrenes como entrenes. Les pasa a casi todos los flacos: sienten que comen un montón, pero en el día no llegan.",
+    f:["Tu cifra está arriba: esa es la que tienes que cumplir cada día.", "Durante 2 semanas, apunta lo que comes para saber dónde estás.", "No subas de golpe: suma unas 300 kcal a lo que comes ahora y ve subiendo."] },
+  llena: { t:"Te llenas antes de llegar a tus calorías",
+    d:"El problema no es la fuerza de voluntad: es que comes comida que llena mucho y aporta poco. Ensaladas, pechuga a palo seco y litros de agua en la comida te dejan lleno con la mitad de lo que necesitas.",
+    f:["Bebe las calorías: un batido casero entra mucho mejor que un plato.", "Más hidratos (arroz, pasta, pan) y menos verdura en el plato principal.", "No bebas mucha agua justo antes ni durante la comida.", "Echa aceite de oliva, frutos secos o crema de cacahuete: suman mucho y no llenan."] },
+  noCuenta: { t:"Comes a ojo",
+    d:"Sin una cifra, «comer mucho» es una sensación, no un dato. Un día te pasas y tres te quedas corto, y la media sale por debajo de lo que necesitas.",
+    f:["No hace falta pesarlo todo siempre: con 2 semanas apuntando ya aprendes las cantidades.", "Apunta solo lo que más pesa: hidratos, aceite y lo que picas.", "Mira tu peso de media cada semana: es lo que te dice si vas bien."] },
+  pocasComidas: { t:"Lo metes todo en muy pocas comidas",
+    d:"Con 2 o 3 comidas, para llegar a tu cifra cada plato tendría que ser enorme. Por eso acabas lleno y sin llegar.",
+    f:["Pasa a 4 o 5 tomas al día.", "Una de ellas puede ser el batido: 5 minutos y 750 kcal.", "Ten algo a mano para picar: frutos secos, tostadas, un yogur con avena."] },
+  vasBien: { t:"Vas por buen camino",
+    d:"Si tu peso sube poco a poco, lo que haces funciona. Ahora lo importante es no pasarte (subir muy rápido es sumar grasa) y que el entrenamiento acompañe.",
+    f:["Sigue con lo que comes y mira la media de peso cada semana.", "Si en 2 semanas se para, suma 150 kcal al día.", "Asegúrate de subir peso o repeticiones en el gimnasio: si no, lo que subes no es músculo."] }
+};
+
+let i = 0, empezado = false; const A = {};
+const $ = id => document.getElementById(id);
+// Cada evento se apunta en la hoja «Tracking de lead magnets» (Google Forms → Sheets de la cuenta MJR).
+const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfTuZptTLuYikZhgtn9taDBSJYJOXh8dUNDOuHOgp96zDbnEA/formResponse";
+function lead(d){
+  const f = new URLSearchParams({"entry.341250840": "CALCULADORA", "entry.1327802918": d.evento,
+    "entry.1656211151": d.nombre || "", "entry.1292239834": d.tel || "", "entry.1937905256": d.resultado || ""});
+  try { fetch(FORM, {method: "POST", mode: "no-cors", body: f}); } catch (e) {}
+}
+function show(id){ ["intro","quiz","gate","result"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0,0); }
+function go(n){
+  if (n === 0 && !empezado) { empezado = true; lead({evento: "inicio"}); }
+  i = n; if (i >= Q.length) { $("prog").style.width = "100%"; return show("gate"); }
+  show("quiz");
+  $("prog").style.width = (i / Q.length * 100) + "%";
+  $("stepN").textContent = "Pregunta " + (i+1) + " de " + Q.length;
+  $("qText").textContent = Q[i].q;
+  $("nums").classList.toggle("hidden", Q[i].k !== "nums");
+  $("opts").innerHTML = "";
+  (Q[i].o || []).forEach(([t, s, v]) => {
+    const b = document.createElement("button"); b.className = "opt";
+    b.innerHTML = t + (s ? "<small>" + s + "</small>" : "");
+    b.onclick = () => { A[Q[i].k] = v; go(i+1); };
+    $("opts").appendChild(b);
+  });
+}
+function back(){ if (i === 0) show("intro"); else go(i-1); }
+function guardarNums(e){
+  e.preventDefault();
+  A.edad = +$("nEdad").value; A.peso = +$("nPeso").value; A.alt = +$("nAlt").value;
+  go(i+1); return false;
 }
 
-function calcular() {
-  var errEl = document.getElementById('err');
-  errEl.style.display = 'none';
-
-  var age    = parseInt(document.getElementById('f-age').value,    10);
-  var weight = parseInt(document.getElementById('f-weight').value, 10);
-  var height = parseInt(document.getElementById('f-height').value, 10);
-  var target = parseInt(document.getElementById('f-target').value, 10);
-
-  function showErr(msg) {
-    errEl.textContent = msg;
-    errEl.style.display = 'block';
-    document.getElementById('res-card').style.display = 'none';
-    document.getElementById('cta-card').style.display = 'none';
-  }
-
-  if (isNaN(age) || isNaN(weight) || isNaN(height) || isNaN(target)) {
-    showErr('Por favor rellena todos los campos antes de calcular.');
-    return;
-  }
-  if (age < 16 || age > 65) {
-    showErr('Introduce una edad v\u00e1lida entre 16 y 65 a\u00f1os.');
-    return;
-  }
-  if (weight < 40 || weight > 150) {
-    showErr('Introduce un peso v\u00e1lido entre 40 y 150 kg.');
-    return;
-  }
-  if (height < 140 || height > 220) {
-    showErr('Introduce una altura v\u00e1lida entre 140 y 220 cm.');
-    return;
-  }
-  if (target <= weight) {
-    showErr('El peso objetivo debe ser mayor que tu peso actual.');
-    return;
-  }
-
-  var bmr     = Math.round(10 * weight + 6.25 * height - 5 * age + 5);
-  var tdee    = Math.round(bmr * actVals[actSel]);
-  var surplus = 350;
-  var total   = tdee + surplus;
-  var prot    = Math.round(weight * 2.2);
-  var fat     = Math.round(weight * 1.0);
-  var carb    = Math.max(0, Math.round((total - prot * 4 - fat * 9) / 4));
-  var kgGain  = Math.round((target - weight) * 10) / 10;
-  var weeks   = Math.round(kgGain / 0.25);
-
-  document.getElementById('r-total').textContent = total;
-  document.getElementById('r-prot').textContent  = prot;
-  document.getElementById('r-carb').textContent  = carb;
-  document.getElementById('r-fat').textContent   = fat;
-  document.getElementById('r-t1').textContent    = 'Necesitas ganar ' + kgGain + ' kg. Con este sup\u00e9ravit lo puedes lograr en unas ' + weeks + ' semanas sin acumular grasa de m\u00e1s.';
-  document.getElementById('r-t2').textContent    = 'Con ' + prot + 'g de prote\u00edna al d\u00eda te aseguras de que cada calor\u00eda extra se convierta en m\u00fasculo.';
-  document.getElementById('r-t3').textContent    = 'Si llevas tiempo sin subir, probablemente est\u00e9s comiendo menos de lo que crees. Este n\u00famero es tu punto de partida real.';
-
-  document.getElementById('res-card').style.display = 'block';
-  document.getElementById('cta-card').style.display = 'block';
-  document.getElementById('res-card').scrollIntoView({ behavior: 'smooth' });
+function fallos(){
+  const f = [];
+  if (A.evol !== "sube") f.push("comesPoco");
+  if (A.llena !== "no") f.push("llena");
+  if (A.cuenta !== "si") f.push("noCuenta");
+  if (A.comidas === "pocas") f.push("pocasComidas");
+  if (A.evol === "sube") f.unshift("vasBien");
+  return f.length ? f : ["vasBien"];
 }
-</script>
 
-<!-- Nombre y WhatsApp antes del contenido: se apunta en la hoja «Tracking de lead magnets» (cuenta MJR) -->
-<style>
-#lmGate{position:fixed;inset:0;background:rgba(20,20,20,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9999}
-#lmGate.on{display:flex}
-#lmGate .box{background:#fff;color:#222;border-radius:18px;max-width:420px;width:100%;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.2)}
-#lmGate h3{font-size:21px;margin:0 0 8px}
-#lmGate p{font-size:15px;color:#555;margin:0 0 14px;line-height:1.4}
-#lmGate input[type=text],#lmGate input[type=tel]{display:block;width:100%;box-sizing:border-box;min-height:50px;border:1.5px solid #ddd;border-radius:12px;padding:12px 14px;font-size:16px;margin-bottom:10px;background:#f8f7f4}
-#lmGate input:focus{outline:none;border-color:#1D9E75;background:#fff}
-#lmGate label{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#555;margin:4px 0 14px;cursor:pointer}
-#lmGate label input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#1D9E75}
-#lmGate button{display:block;width:100%;min-height:52px;border:none;border-radius:12px;background:#1D9E75;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
-#lmGate small{display:block;font-size:12px;color:#888;margin-top:12px;line-height:1.4}
-</style>
-<div id="lmGate" role="dialog" aria-modal="true" aria-labelledby="lmT"><form class="box" onsubmit="return lmEnviar(event)">
-<h3 id="lmT">Tu resultado está listo</h3><p>Déjame tu nombre y tu WhatsApp y te enseño tus calorías y tus macros ahora mismo.</p>
-<input type="text" id="lmN" placeholder="Tu nombre" autocomplete="given-name" required maxlength="60">
-<input type="tel" id="lmW" placeholder="Tu WhatsApp (con prefijo si no eres de España)" autocomplete="tel" required pattern="[+0-9 ]{9,16}" maxlength="16">
-<label><input type="checkbox" required> Acepto que Marcos me escriba por WhatsApp sobre mi entrenamiento.</label>
-<button type="submit">Ver mis calorías</button>
-<small>Tus datos solo los veo yo, para escribirte. No los comparto con nadie y puedes pedirme que los borre cuando quieras por WhatsApp.</small>
-</form></div>
-<script>
-var LM_REGALO = "CALCULADORA", LM_MODE = "calc", lmOk = false, lmIni = false;
-try { lmOk = localStorage.getItem("lm_" + LM_REGALO) === "1"; } catch (e) {}
-function lmLead(ev, n, w, r){
-  var f = new URLSearchParams({"entry.341250840": LM_REGALO, "entry.1327802918": ev,
-    "entry.1656211151": n || "", "entry.1292239834": w || "", "entry.1937905256": r || ""});
-  try { fetch("https://docs.google.com/forms/d/e/1FAIpQLSfTuZptTLuYikZhgtn9taDBSJYJOXh8dUNDOuHOgp96zDbnEA/formResponse", {method: "POST", mode: "no-cors", body: f}); } catch (e) {}
+// Mifflin-St Jeor (hombre) × actividad; superávit ~10 % (rango útil 5-10 %), redondeado a 50 kcal.
+function calcular(){
+  const bmr = 10 * A.peso + 6.25 * A.alt - 5 * A.edad + 5;
+  const mant = bmr * (A.vida + A.dias);
+  const kcal = Math.round(mant * 1.1 / 50) * 50;
+  const p = Math.round(A.peso * 2), g = Math.round(A.peso * 0.9);
+  const c = Math.max(0, Math.round((kcal - p * 4 - g * 9) / 4));
+  return { mant: Math.round(mant / 50) * 50, kcal, p, g, c };
 }
-function lmResultado(){ return LM_MODE === "calc" ? (document.getElementById("r-total").textContent + " kcal") : ""; }
-function lmEnviar(e){
-  e.preventDefault(); lmOk = true;
-  try { localStorage.setItem("lm_" + LM_REGALO, "1"); } catch (x) {}
-  document.getElementById("lmGate").classList.remove("on");
-  if (LM_MODE === "calc") lmCalc();
-  lmLead("lead", document.getElementById("lmN").value.trim(), document.getElementById("lmW").value.trim(), lmResultado());
+function kg(x){ return x.toFixed(2).replace(/0$/, "").replace(".", ","); }
+
+function result(){
+  const r = calcular(), f = fallos(), main = FALLOS[f[0]], rest = f.slice(1);
+  $("rKcal").textContent = r.kcal.toLocaleString("es-ES");
+  $("rKcalNota").textContent = "Tu mantenimiento ronda las " + r.mant.toLocaleString("es-ES") + " kcal. Te pongo un 10 % más: lo justo para crecer sin sumar grasa de más.";
+  $("rP").textContent = r.p + " g"; $("rC").textContent = r.c + " g"; $("rG").textContent = r.g + " g";
+  $("rTitle").textContent = main.t; $("rText").textContent = main.d;
+  $("rFix").innerHTML = main.f.map(x => "<li>" + x + "</li>").join("");
+  $("rMore").classList.toggle("hidden", !rest.length);
+  $("rOther").innerHTML = rest.map(k => "<li>" + FALLOS[k].t + "</li>").join("");
+  const tomas = A.comidas === "muchas" ? 5 : 4;
+  $("repartoTxt").textContent = "Repártelo en " + tomas + " tomas: unas " + (Math.round(r.kcal / tomas / 50) * 50) + " kcal cada una. Así ningún plato tiene que ser enorme.";
+  $("rRitmo").textContent = kg(A.peso * 0.0025) + " y " + kg(A.peso * 0.005) + " kg";
+  const msg = "CALORÍAS: me salen " + r.kcal + " kcal y mi fallo es «" + main.t + "». Peso " + A.peso + " kg.";
+  $("dmBtn").href = "https://wa.me/34642579493?text=" + encodeURIComponent("Hola Marcos! " + msg);
+  show("result");
+  return r.kcal + " kcal · " + main.t;
+}
+function enviarDatos(ev){
+  ev.preventDefault();
+  const res = result();
+  lead({evento: "lead", nombre: $("gNombre").value.trim(), tel: $("gTel").value.trim(), resultado: res});
   return false;
 }
-if (LM_MODE === "calc") {
-  var lmCalc = calcular;
-  calcular = function(){
-    if (!lmIni) { lmIni = true; lmLead("inicio"); }
-    lmCalc();
-    var r = document.getElementById("res-card");
-    if (!lmOk && r.style.display !== "none") {
-      r.style.display = "none"; document.getElementById("cta-card").style.display = "none";
-      document.getElementById("lmGate").classList.add("on"); document.getElementById("lmN").focus();
-    }
-  };
-} else {
-  lmLead("inicio");
-  if (!lmOk) document.getElementById("lmGate").classList.add("on");
-}
+
+// self-check: 60 kg, 175 cm, 25 años, sentado, 4 días → mantenimiento ≈ 2.200, objetivo 2.400
+(function(){
+  Object.assign(A, {edad:25, peso:60, alt:175, vida:1.35, dias:0.05});
+  const r = calcular();
+  console.assert(r.kcal === 2400 && r.mant === 2200 && r.p === 120 && r.c > 0, "cálculo roto", r);
+  for (const k in A) delete A[k];
+})();
 </script>
 </body>
 </html>
